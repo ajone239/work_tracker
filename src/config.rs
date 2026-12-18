@@ -29,7 +29,9 @@ fn xdg(var: &str, fallback: &str) -> Result<PathBuf> {
 }
 
 pub fn config_path() -> Result<PathBuf> {
-    Ok(xdg("XDG_CONFIG_HOME", ".config")?.join(APP).join("config.toml"))
+    Ok(xdg("XDG_CONFIG_HOME", ".config")?
+        .join(APP)
+        .join("config.toml"))
 }
 
 pub fn db_path() -> Result<PathBuf> {

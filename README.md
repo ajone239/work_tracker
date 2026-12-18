@@ -3,18 +3,18 @@
 A tiny terminal stopwatch for contract work. Time segments go into SQLite and come back out as an invoice CSV.
 
 ```
-┌ tasks · dlee ────────────┐┌ detail ──────────────────────────────────────────┐
-│● lw-2                    ││00:00:03  running                                 │
+┌ tasks · abcd ────────────┐┌ detail ──────────────────────────────────────────┐
+│● lw-2                    ││00:00:04  running                                 │
 │  lw-10                   ││                                                  │
 │  lw-5                    ││comment: lw-2                                     │
-│  lw-1                    ││client:  abcf ($999/hr)                           │
-│                          ││total:   02:30:03  (150 min, $250.00)             │
+│  lw-1                    ││client:  abcd ($999/hr)                           │
+│                          ││total:   02:30:04  (150 min, $2497.50)            │
 │                          ││                                                  │
 │                          ││segments:                                         │
-│                          ││  #49    2026-12-17 20:53  running                │
+│                          ││  #49    2026-12-17 21:02  running                │
 │                          ││  #9     2026-12-17 12:00  150 min                │
 └──────────────────────────┘└──────────────────────────────────────────────────┘
- ● lw-2 00:00:03 │  │ j/k o i space d q
+ ● lw-2 00:00:04 │  │ g/j/k/G o i space d q
 ```
 
 ## Install
@@ -28,6 +28,7 @@ cargo install --path .
 | key     | does                                                  |
 |---------|-------------------------------------------------------|
 | `j`/`k` | move                                                  |
+| `g`/`G` | jump to top / bottom                                  |
 | `o`     | new task (comment, then client)                       |
 | `i`     | new segment for the hovered comment                   |
 | `space` | pause / resume                                        |

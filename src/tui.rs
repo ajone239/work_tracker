@@ -37,7 +37,11 @@ impl Group {
 
 enum Mode {
     Normal,
-    New { comment: String, client: String, on_client: bool },
+    New {
+        comment: String,
+        client: String,
+        on_client: bool,
+    },
     ConfirmDelete,
 }
 
@@ -104,9 +108,16 @@ impl App {
         let keep = select.or_else(|| self.selected().map(Group::key));
         let mut groups: Vec<Group> = Vec::new();
         for t in self.store.list(&self.filter)? {
-            match groups.iter_mut().find(|g| g.client == t.client && g.comment == t.comment) {
+            match groups
+                .iter_mut()
+                .find(|g| g.client == t.client && g.comment == t.comment)
+            {
                 Some(g) => g.tasks.push(t),
-                None => groups.push(Group { client: t.client.clone(), comment: t.comment.clone(), tasks: vec![t] }),
+                None => groups.push(Group {
+                    client: t.client.clone(),
+                    comment: t.comment.clone(),
+                    tasks: vec![t],
+                }),
             }
         }
         // Most recently worked first.
@@ -114,7 +125,11 @@ impl App {
         self.groups = groups;
         let idx = keep
             .and_then(|k| self.groups.iter().position(|g| g.key() == k))
-            .or(if self.groups.is_empty() { None } else { Some(0) });
+            .or(if self.groups.is_empty() {
+                None
+            } else {
+                Some(0)
+            });
         self.list.select(idx);
         Ok(())
     }
@@ -157,16 +172,28 @@ impl App {
                 }
                 Ok(())
             }
-            Mode::New { mut comment, mut client, mut on_client } => {
+            Mode::New {
+                mut comment,
+                mut client,
+                mut on_client,
+            } => {
                 let client_locked = self.filter.client.is_some();
                 match k.code {
                     KeyCode::Esc => return Ok(()),
                     KeyCode::Tab if !client_locked => on_client = !on_client,
                     KeyCode::Backspace => {
-                        if on_client { client.pop(); } else { comment.pop(); }
+                        if on_client {
+                            client.pop();
+                        } else {
+                            comment.pop();
+                        }
                     }
                     KeyCode::Char(c) => {
-                        if on_client { client.push(c); } else { comment.push(c); }
+                        if on_client {
+                            client.push(c);
+                        } else {
+                            comment.push(c);
+                        }
                     }
                     KeyCode::Enter => {
                         let (comment_t, client_t) = (comment.trim(), client.trim());
@@ -180,7 +207,11 @@ impl App {
                     }
                     _ => {}
                 }
-                self.mode = Mode::New { comment, client, on_client };
+                self.mode = Mode::New {
+                    comment,
+                    client,
+                    on_client,
+                };
                 Ok(())
             }
         }
@@ -200,6 +231,16 @@ impl App {
                 }
             }
             KeyCode::Char('k') | KeyCode::Up => self.list.select_previous(),
+            KeyCode::Char('g') => {
+                if !self.groups.is_empty() {
+                    self.list.select_first();
+                }
+            }
+            KeyCode::Char('G') => {
+                if !self.groups.is_empty() {
+                    self.list.select_last();
+                }
+            }
             KeyCode::Char('o') | KeyCode::Char('i') if running => {
                 self.status = "pause (space) the running task first".into();
             }
@@ -233,7 +274,11 @@ impl App {
                     self.status = "pause (space) before deleting the running task".into();
                 }
                 Some(g) => {
-                    self.status = format!("delete all {} segment(s) of {}? (y/n)", g.tasks.len(), g.comment);
+                    self.status = format!(
+                        "delete all {} segment(s) of {}? (y/n)",
+                        g.tasks.len(),
+                        g.comment
+                    );
                     self.mode = Mode::ConfirmDelete;
                 }
                 None => {}
@@ -245,8 +290,11 @@ impl App {
 
     fn draw(&mut self, f: &mut Frame) {
         let t = now();
-        let [main, bar] = Layout::vertical([Constraint::Min(0), Constraint::Length(1)]).areas(f.area());
-        let [left, right] = Layout::horizontal([Constraint::Percentage(35), Constraint::Percentage(65)]).areas(main);
+        let [main, bar] =
+            Layout::vertical([Constraint::Min(0), Constraint::Length(1)]).areas(f.area());
+        let [left, right] =
+            Layout::horizontal([Constraint::Percentage(35), Constraint::Percentage(65)])
+                .areas(main);
 
         // Left: unique comments.
         let show_client = self.filter.client.is_none();
@@ -279,7 +327,11 @@ impl App {
 
         // Right: new-task form, or hovered comment detail.
         let detail: Vec<Line> = match &self.mode {
-            Mode::New { comment, client, on_client } => {
+            Mode::New {
+                comment,
+                client,
+                on_client,
+            } => {
                 let cur = |on: bool| if on { "▏" } else { "" };
                 vec![
                     Line::from("New task  (enter: next/submit · tab: switch field · esc: cancel)"),
@@ -288,7 +340,11 @@ impl App {
                     Line::from(format!(
                         "client:  {client}{}{}",
                         cur(*on_client),
-                        if self.filter.client.is_some() { "  (filtered)" } else { "" }
+                        if self.filter.client.is_some() {
+                            "  (filtered)"
+                        } else {
+                            ""
+                        }
                     )),
                 ]
             }
@@ -331,7 +387,10 @@ impl App {
                 }
             },
         };
-        f.render_widget(Paragraph::new(detail).block(Block::bordered().title(" detail ")), right);
+        f.render_widget(
+            Paragraph::new(detail).block(Block::bordered().title(" detail ")),
+            right,
+        );
 
         // Bottom bar.
         let state = match (self.running(), &self.paused) {
@@ -339,7 +398,7 @@ impl App {
             (None, Some((_, c))) => format!("‖ {c} paused"),
             (None, None) => "idle".into(),
         };
-        let hints = "j/k o i space d q";
+        let hints = "g/j/k/G o i space d q";
         f.render_widget(
             Paragraph::new(format!(" {state} │ {} │ {hints}", self.status)),
             bar,
