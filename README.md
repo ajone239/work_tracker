@@ -21,7 +21,6 @@ A tiny terminal stopwatch for contract work. Time segments go into SQLite and co
 
 ```sh
 cargo install --path .
-alias wt=work_tracker   # optional, in your shell rc
 ```
 
 ## Keys
@@ -40,7 +39,7 @@ Only one segment can run at a time. Pause before starting another.
 ## CLI
 
 ```
-Usage: work_tracker [COMMAND]
+Usage: wt [COMMAND]
 
 Commands:
   tui     Open the TUI (default when no subcommand is given)
